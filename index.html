@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>Wiki Knowledge Navigator</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">K</span><span>Wiki Knowledge Navigator<small>PERSONAL KNOWLEDGE EXPLORER</small></span></a>
+    <div class="top-actions">
+      <span id="connectionStatus" class="status-dot">ローカルモード</span>
+      <button id="settingsButton" class="button button-quiet" type="button">設定</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-item active" data-view="search">⌕ <span>資料を検索</span></button>
+      <button class="nav-item" data-view="library">▤ <span>保存した資料</span><span id="savedCount" class="count">0</span></button>
+      <div class="sidebar-rule"></div>
+      <p class="nav-label">TOOLS</p>
+      <button class="nav-item" data-view="assistant">✳ <span>AI研究アシスタント</span></button>
+      <div class="sidebar-note">
+        <strong>Research note</strong>
+        <p>検索結果は出典を確認してから研究ノートに保存してください。AIの回答は必ず原資料と照合しましょう。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="searchView" class="view">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">RESEARCH DESK / 01</p>
+            <h1>資料を検索</h1>
+            <p class="muted">百科事典を起点に、関連する知識と資料を探索します。</p>
+          </div>
+        </div>
+
+        <form id="searchForm" class="search-panel">
+          <label for="searchInput">調査テーマ・キーワード</label>
+          <div class="search-row">
+            <input id="searchInput" type="search" value="戦艦大和" placeholder="例：戦艦大和、宇宙開発、量子コンピュータ" required>
+            <button class="button button-primary" type="submit">検索する</button>
+          </div>
+          <div class="language-options"><span>検索対象：</span><label><input type="checkbox" name="wikiLang" value="ja" checked> 日本語Wikipedia</label><label><input type="checkbox" name="wikiLang" value="en" checked> English Wikipedia</label></div>
+          <div class="search-hints"><span>例：</span><button type="button" class="hint" data-query="戦艦大和">戦艦大和</button><button type="button" class="hint" data-query="日本の宇宙開発">日本の宇宙開発</button><button type="button" class="hint" data-query="量子コンピュータ">量子コンピュータ</button></div>
+        </form>
+
+        <div class="results-heading">
+          <div><h2>検索結果</h2><p id="resultMessage" class="muted small">キーワードを入力して検索してください。</p></div>
+          <span id="resultCount" class="result-count"></span>
+        </div>
+        <section class="graph-section">
+          <div class="graph-heading"><div><h2>3D Knowledge Map</h2><p class="muted small">外側の大分類から内側の検索テーマへ、関連する記事を立体的に探索します。</p></div><span id="graphCount" class="result-count">準備中</span></div>
+          <div class="graph-shell"><div id="knowledgeGraph" class="knowledge-graph"><div id="graphLoading" class="graph-loading">Wikipediaから知識ネットワークを構築しています…</div></div>
+            <div class="graph-toolbar"><button id="graphReset" type="button" title="視点をリセット">視点リセット</button><button id="graphZoomIn" type="button" title="拡大">＋</button><button id="graphZoomOut" type="button" title="縮小">－</button></div>
+            <aside id="nodePanel" class="node-panel"><button class="node-close" type="button" onclick="document.getElementById('nodePanel').classList.remove('open')">×</button><p id="nodeMeta" class="eyebrow">ARTICLE</p><h3 id="nodeTitle">ノードを選択</h3><img id="nodeImage" alt="" hidden><p id="nodeSummary" class="node-summary">3D空間のトピックをクリックすると記事概要が表示されます。</p><a id="nodeLink" class="detail-link" href="#" target="_blank" rel="noopener noreferrer">Wikipediaの原文を開く ↗</a><button id="nodeSave" class="save-button" type="button">資料に保存</button></aside>
+          </div>
+        </section>
+        <div class="results-heading"><div><h2>検索結果の記事</h2><p class="muted small">検索語に直接関連する記事</p></div></div>
+        <div id="results" class="result-list" aria-live="polite"></div>
+      </section>
+
+      <section id="libraryView" class="view hidden">
+        <div class="page-heading"><div><p class="eyebrow">MY COLLECTION / 02</p><h1>保存した資料</h1><p class="muted">このブラウザ内に保存した記事一覧です。</p></div></div>
+        <div id="libraryResults" class="result-list"></div>
+      </section>
+
+      <section id="assistantView" class="view hidden">
+        <div class="page-heading"><div><p class="eyebrow">AI RESEARCH / 03</p><h1>AI研究アシスタント</h1><p class="muted">選択したAIサービスに、調査テーマの整理や資料の要約を依頼できます。</p></div></div>
+        <div class="assistant-layout">
+          <div class="panel">
+            <label for="aiProvider">AIサービス</label>
+            <select id="aiProvider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+            <label for="aiModel">モデル名</label>
+            <input id="aiModel" type="text" value="gpt-4.1-mini" placeholder="モデル名">
+            <p class="small muted">モデル名は利用するサービスの現行仕様に合わせて変更してください。</p>
+            <label for="aiPrompt">調査したいこと</label>
+            <textarea id="aiPrompt" rows="6" placeholder="例：戦艦大和の建造背景と設計上の特徴を、確認すべき出典項目とともに整理してください。"></textarea>
+            <button id="askAi" class="button button-primary full" type="button">AIに質問する</button>
+          </div>
+          <div class="panel answer-panel"><div class="answer-heading"><strong>回答</strong><span id="aiStatus" class="muted small">待機中</span></div><div id="aiAnswer" class="answer-content muted">質問を入力して実行すると、ここに回答が表示されます。</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="dialog-head"><div><p class="eyebrow">PREFERENCES</p><h2>接続設定</h2></div><button class="icon-button" aria-label="閉じる">×</button></form>
+    <div class="dialog-body">
+      <label for="workerUrl">AIバックエンドURL</label>
+      <input id="workerUrl" type="url" placeholder="https://your-worker.example.workers.dev">
+      <p class="small muted">Cloudflare Workerをデプロイした場合に入力します。APIキーはここに入力しないでください。</p>
+      <label for="defaultProvider">既定のAIサービス</label>
+      <select id="defaultProvider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude</option><option value="gemini">Google Gemini</option></select>
+      <button id="saveSettings" class="button button-primary full" type="button">設定を保存</button>
+      <p id="settingsMessage" class="small muted"></p>
+    </div>
+  </dialog>
+
+  <dialog id="articleDialog" class="article-dialog">
+    <form method="dialog" class="dialog-head"><div><p class="eyebrow">ARTICLE DETAILS</p><h2 id="detailTitle">記事詳細</h2></div><button class="icon-button" aria-label="閉じる">×</button></form>
+    <div id="detailBody" class="dialog-body"></div>
+  </dialog>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
